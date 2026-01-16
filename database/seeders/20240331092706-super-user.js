@@ -4,7 +4,8 @@ const bcrypt = require('bcrypt');
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    const hashedPassword = await bcrypt.hash('982qweasdzxc@#', 10);
+    const password = process.env.SUPER_USER_PASSWORD || '982qweasdzxc@#'; // Fallback only for dev/testing if needed, but warn.
+    const hashedPassword = await bcrypt.hash(password, 10);
     await queryInterface.bulkInsert('Users', [{
       email: 'rambleshivam@gmail.com',
       password: hashedPassword,

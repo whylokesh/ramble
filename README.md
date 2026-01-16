@@ -83,11 +83,15 @@ npm install
 
 Create a `.env.local` file in the root and add the following:
 ```env
-DB_NAME=your_database_name
+DB_DATABASE=your_database_name
 DB_USER=your_database_user
 DB_PASSWORD=your_database_password
 DB_HOST=localhost
-JWT_SECRET=your_secret_key
+DB_PORT=3306
+JWT_SECRET_KEY=your_secret_key
+SUPER_USER_PASSWORD=secure_password_for_seeding
+ALLOWED_ORIGIN=http://localhost:3000
+
 ```
 
 ### 4. Setup the Database
