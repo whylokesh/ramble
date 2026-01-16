@@ -23,6 +23,14 @@ ENV NEXT_TELEMETRY_DISABLED 1
 
 RUN npm run build
 
+# Stage to install only production dependencies
+# We need this because standalone output prunes dependencies that aren't imported in server.js,
+# but we need sequelize-cli and others for our custom entrypoint script.
+FROM base AS prod-deps
+WORKDIR /app
+COPY package.json package-lock.json* ./
+RUN npm ci --omit=dev
+
 # Production image, copy all the files and run next
 FROM base AS runner
 WORKDIR /app
@@ -34,6 +42,9 @@ ENV NODE_ENV production
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
+# Copy the full production node_modules to ensure sequelize-cli and others are available
+COPY --from=prod-deps /app/node_modules ./node_modules
+
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/database ./database
 COPY --from=builder /app/scripts ./scripts
@@ -42,6 +53,7 @@ COPY --from=builder /app/package.json ./package.json
 
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
+# Note: standalone overwrites parts of node_modules, which is fine as long as we have the base set.
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/entrypoint.sh ./entrypoint.sh
