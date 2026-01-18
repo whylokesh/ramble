@@ -1,7 +1,6 @@
-import { Inter } from "next/font/google";
+// Removed next/font/google to prevent build failures in restricted internet environments
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
-const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
   title: "Ramble Group",
@@ -22,7 +21,7 @@ export default function RootLayout({ children }) {
       <head>
         <script src="https://p.usestyle.ai" defer></script>
       </head>
-      <body className={`dark text-foreground bg-background ${inter.className}`}>
+      <body className="dark text-foreground bg-background antialiased" style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
         {children}
         <Toaster position="bottom-center" />
       </body>
